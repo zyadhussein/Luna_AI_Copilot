@@ -92,16 +92,25 @@ def retrieve(
     )
 
     return results[:top_k]
-INDEXED_DOCUMENTS = build_document_index()
+INDEXED_DOCUMENTS = None
 
+
+def get_document_index():
+    global INDEXED_DOCUMENTS
+
+    if INDEXED_DOCUMENTS is None:
+        INDEXED_DOCUMENTS = build_document_index()
+
+    return INDEXED_DOCUMENTS
 
 def retrieve_policy(
     query: str,
     top_k: int = 2
 ):
+    indexed_documents = get_document_index()
     return retrieve(
         query,
-        INDEXED_DOCUMENTS,
+        indexed_documents,
         top_k
     )
 if __name__ == "__main__":
