@@ -21,19 +21,65 @@ Luna is a production-minded AI hospitality operations copilot built with a local
 
 ## Architecture
 
-React / TypeScript
-        ↓
-FastAPI
-        ↓
-AI Agent Orchestrator
-   ├── Gemma
-   ├── RAG
-   ├── Tools
-   ├── Approval Gates
-   └── Conversation State
-        ↓
-PostgreSQL
+```mermaid
+flowchart TD
 
+    U[User] --> FE[React + TypeScript<br/>Luna Web UI]
+
+    FE -->|REST API| API[FastAPI Backend]
+
+    API --> AGENT[Luna Agent Orchestrator]
+
+    AGENT --> LLM[Gemma 4<br/>LM Studio]
+    AGENT --> RAG[RAG Retrieval<br/>Nomic Embeddings]
+    AGENT --> TOOLS[Operational Tools]
+
+    RAG --> POLICIES[Hospitality Policy Documents]
+
+    TOOLS --> BOOKING[Booking Service]
+    TOOLS --> QUOTE[Quote Service]
+    TOOLS --> AVAIL[Availability Service]
+
+    BOOKING --> DB[(PostgreSQL)]
+    QUOTE --> DB
+    AVAIL --> DB
+
+    AGENT --> STATE[Conversation State]
+    STATE --> DB
+
+    AGENT --> APPROVAL[Human Approval Gate]
+    APPROVAL --> PENDING[Pending Actions]
+    PENDING --> DB
+
+    APPROVAL -->|User confirms| BOOKING
+
+    BOOKING -->|Booking Created Event| N8N[n8n Automation]
+
+    N8N --> EMAIL[Email Notification]
+
+    API --> ANALYTICS[Agent Analytics]
+    ANALYTICS --> DB
+```
+### Development & CI
+
+```mermaid
+flowchart LR
+
+    DEV[Developer] --> GIT[Feature Branch]
+    GIT --> PR[Pull Request]
+
+    PR --> CI[GitHub Actions]
+
+    CI --> TESTS[Pytest]
+    CI --> LINT[Frontend Lint]
+    CI --> BUILD[Production Build]
+
+    TESTS --> PASS{Checks Pass?}
+    LINT --> PASS
+    BUILD --> PASS
+
+    PASS -->|Yes| MAIN[Main Branch]
+```
 ## Agent Tools
 
 Luna can currently:
